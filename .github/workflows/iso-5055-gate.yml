@@ -1,0 +1,56 @@
+name: ISO-5055 Quality Gate
+on:
+  workflow_call:
+    inputs:
+      runtime:
+        required: true
+        type: string
+      python_version:
+        required: false
+        type: string
+        default: "3.12"
+      compile_cmd:
+        required: false
+        type: string
+        default: ""
+      test_cmd:
+        required: false
+        type: string
+        default: ""
+      lint_cmd:
+        required: false
+        type: string
+        default: ""
+      audit_cmd:
+        required: false
+        type: string
+        default: ""
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        if: inputs.runtime == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python_version }}
+      - name: Setup Bun
+        if: inputs.runtime == 'bun'
+        uses: oven-sh/setup-bun@v2
+      - name: Install Bun deps
+        if: inputs.runtime == 'bun'
+        run: bun install --frozen-lockfile
+      - name: Compile / Typecheck
+        if: inputs.compile_cmd != ''
+        run: ${{ inputs.compile_cmd }}
+      - name: Tests
+        if: inputs.test_cmd != ''
+        run: ${{ inputs.test_cmd }}
+      - name: Lint / Static Analysis
+        if: inputs.lint_cmd != ''
+        run: ${{ inputs.lint_cmd }}
+      - name: Dependency Audit
+        if: inputs.audit_cmd != ''
+        run: ${{ inputs.audit_cmd }}
