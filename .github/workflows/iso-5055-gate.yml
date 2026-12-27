@@ -31,6 +31,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Governance — Banned Payment URL Gate (Deus Pay Only)
+        run: |
+          if grep -rnIF --exclude-dir=.git --exclude="iso-5055-gate.yml" "donate.stripe.com" . ; then
+            echo "::error::Retired donate.stripe.com URL found. Use https://deusintus.co.uk/pay (Deus Pay only)."
+            exit 1
+          fi
       - name: Setup Python
         if: inputs.runtime == 'python'
         uses: actions/setup-python@v5
